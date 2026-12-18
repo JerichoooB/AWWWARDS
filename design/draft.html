@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidal: A Year of the Ocean (draft)</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,400;1,9..144,200;1,9..144,400&family=JetBrains+Mono:wght@400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root { --mono: 'JetBrains Mono', monospace; --serif: 'Fraunces', serif; --sans: 'Inter', sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1440px; font-family: var(--sans); color: #0b2433;
+    background: linear-gradient(180deg,
+      #e9f4f3 0%, #bfe3e4 14%, #5fb0bf 26%, #1f6f8b 38%,
+      #0d3b56 52%, #071f33 66%, #030c18 80%, #01040a 100%);
+    position: relative; overflow: hidden;
+  }
+  body::after { /* film grain */
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  section { height: 900px; position: relative; padding: 0 120px; }
+
+  /* nav */
+  nav { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between;
+        padding: 36px 120px; font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; z-index: 5; }
+  nav .logo { font-family: var(--serif); font-size: 22px; letter-spacing: 0; text-transform: none; font-style: italic; }
+  nav ul { display: flex; gap: 40px; list-style: none; }
+
+  /* depth meter */
+  .meter { position: absolute; left: 48px; top: 160px; bottom: 160px; width: 1px; background: rgba(11,36,51,.25); z-index: 4; }
+  .tick { position: absolute; left: -4px; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; white-space: nowrap; }
+  .tick::before { content: ""; display: inline-block; width: 9px; height: 1px; background: currentColor; vertical-align: middle; margin-right: 10px; }
+
+  /* hero */
+  .hero h1 { font-family: var(--serif); font-weight: 200; font-size: 260px; line-height: .82; letter-spacing: -.04em; padding-top: 210px; }
+  .hero h1 em { font-style: italic; font-weight: 200; }
+  .hero .sub { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 60px; }
+  .hero .sub p { max-width: 380px; font-size: 17px; line-height: 1.55; font-weight: 300; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+  .scroll { display: flex; align-items: center; gap: 16px; }
+  .scroll span.line { width: 80px; height: 1px; background: currentColor; }
+  .waterline { position: absolute; left: 0; right: 0; bottom: 40px; }
+
+  /* chapters */
+  .chapter { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 80px; }
+  .chapter .num { font-family: var(--serif); font-size: 160px; font-weight: 200; font-style: italic; opacity: .35; line-height: 1; }
+  .chapter h2 { font-family: var(--serif); font-weight: 200; font-size: 96px; line-height: .95; letter-spacing: -.02em; margin: 18px 0 30px; }
+  .chapter p { font-size: 18px; line-height: 1.6; font-weight: 300; max-width: 460px; }
+  .chapter .meta { display: flex; gap: 48px; margin-top: 40px; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  .chapter .meta b { display: block; font-family: var(--serif); font-size: 36px; font-weight: 300; letter-spacing: 0; text-transform: none; margin-top: 6px; }
+
+  .light { color: #e8f5f6; }
+  .glow { color: #c9fff5; }
+  .glow h2 { text-shadow: 0 0 40px rgba(110,255,220,.35); }
+
+  .card { width: 520px; height: 620px; border-radius: 4px; position: relative; overflow: hidden; }
+  .caption { position: absolute; bottom: 22px; left: 24px; right: 24px; display: flex; justify-content: space-between;
+             font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+
+  .footer h2 { font-family: var(--serif); font-weight: 200; font-size: 180px; line-height: .9; letter-spacing: -.03em; text-align: center; padding-top: 220px; color: #d9fff6; }
+  .footer h2 em { font-style: italic; color: #6fffd8; text-shadow: 0 0 60px rgba(111,255,216,.6); }
+  .footer .cta { display: flex; justify-content: center; margin-top: 70px; }
+  .footer .cta a { color: #01040a; background: #6fffd8; padding: 22px 44px; border-radius: 999px; font-family: var(--mono);
+                   font-size: 13px; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; box-shadow: 0 0 60px rgba(111,255,216,.45); }
+  .footer .bar { position: absolute; bottom: 40px; left: 120px; right: 120px; display: flex; justify-content: space-between;
+                 font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: rgba(201,255,245,.5); }
+  .cursor { position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); z-index: 6;
+            display: grid; place-items: center; font-family: var(--mono); font-size: 9px; letter-spacing: .12em; color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- depth meter -->
+<div class="meter">
+  <div class="tick" style="top:0%">0 M · Surface</div>
+  <div class="tick" style="top:20%">200 M</div>
+  <div class="tick light" style="top:40%">1,000 M</div>
+  <div class="tick light" style="top:60%">4,000 M</div>
+  <div class="tick glow" style="top:80%">11,000 M</div>
+</div>
+
+<!-- 1. HERO / SURFACE -->
+<section class="hero">
+  <nav>
+    <div class="logo">Tidal</div>
+    <ul><li>Chapters</li><li>Field notes</li><li>About</li><li>⦿ Sound on</li></ul>
+  </nav>
+  <h1>A year<br>of the <em>ocean</em></h1>
+  <div class="sub">
+    <p>Twelve months, five depths, one continuous dive. Scroll to descend from the sunlit surface to the deepest trench on Earth.</p>
+    <div class="scroll eyebrow"><span>Scroll to dive</span><span class="line"></span><span>↓</span></div>
+  </div>
+  <svg class="waterline" width="1440" height="120" viewBox="0 0 1440 120" preserveAspectRatio="none">
+    <path d="M0 60 C 180 20, 360 100, 540 60 S 900 20, 1080 60 S 1300 100, 1440 50 L1440 120 L0 120Z" fill="rgba(95,176,191,.35)"/>
+    <path d="M0 80 C 200 50, 400 110, 620 75 S 1000 40, 1200 80 S 1380 100, 1440 70 L1440 120 L0 120Z" fill="rgba(31,111,139,.35)"/>
+  </svg>
+</section>
+
+<!-- 2. SUNLIT ZONE -->
+<section class="chapter">
+  <div>
+    <div class="eyebrow">Chapter 01 · January–March · Sunlight zone</div>
+    <h2>The plankton<br><em style="font-style:italic">bloom</em></h2>
+    <p>Each spring, billions of microscopic drifters turn the sea green. They make half the oxygen you breathe, and they are gone in weeks.</p>
+    <div class="meta"><div>Depth<b>0–200 m</b></div><div>Light<b>100%</b></div><div>Temp<b>14°C</b></div></div>
+  </div>
+  <div class="card" style="background: radial-gradient(circle at 30% 25%, #d8f4ee, #6dbfb9 45%, #23708a);">
+    <svg width="520" height="620" viewBox="0 0 520 620">
+      <!-- light rays -->
+      <g opacity=".35" fill="#fff">
+        <polygon points="80,0 140,0 260,620 180,620"/><polygon points="240,0 270,0 360,620 320,620"/><polygon points="380,0 430,0 500,620 440,620"/>
+      </g>
+      <!-- plankton dots -->
+      <g fill="#f4fffb">
+        <circle cx="120" cy="180" r="6" opacity=".9"/><circle cx="160" cy="240" r="3"/><circle cx="300" cy="140" r="4"/><circle cx="380" cy="260" r="7" opacity=".7"/>
+        <circle cx="240" cy="330" r="5"/><circle cx="90" cy="400" r="3"/><circle cx="420" cy="420" r="4"/><circle cx="200" cy="470" r="6" opacity=".6"/>
+        <circle cx="330" cy="380" r="2"/><circle cx="460" cy="160" r="3"/><circle cx="60" cy="290" r="2"/><circle cx="280" cy="520" r="3"/>
+      </g>
+      <!-- diatom -->
+      <g transform="translate(260 280)" stroke="#f4fffb" fill="none" stroke-width="1.5">
+        <circle r="70"/><circle r="52"/><circle r="30"/>
+        <g opacity=".7"><line x1="-70" y1="0" x2="70" y2="0"/><line x1="0" y1="-70" x2="0" y2="70"/><line x1="-50" y1="-50" x2="50" y2="50"/><line x1="-50" y1="50" x2="50" y2="-50"/></g>
+      </g>
+    </svg>
+    <div class="caption" style="color:#05303f"><span>Fig. 01 — Diatom, ×400</span><span>Drag to rotate ↻</span></div>
+  </div>
+</section>
+
+<!-- 3. TWILIGHT ZONE -->
+<section class="chapter light">
+  <div class="card" style="background: linear-gradient(180deg, #164e6b, #0a2c45);">
+    <svg width="520" height="620" viewBox="0 0 520 620">
+      <!-- sound waves -->
+      <g fill="none" stroke="#9fe3ef" stroke-width="1">
+        <path d="M0 300 Q 65 200 130 300 T 260 300 T 390 300 T 520 300" opacity=".6"/>
+        <path d="M0 320 Q 65 250 130 320 T 260 320 T 390 320 T 520 320" opacity=".4"/>
+        <path d="M0 280 Q 65 150 130 280 T 260 280 T 390 280 T 520 280" opacity=".25"/>
+      </g>
+      <!-- whale silhouette -->
+      <path d="M70 420 C 140 360, 300 350, 400 390 C 430 400, 450 395, 470 370 L 490 350 L 485 395 L 505 420 L 470 412 C 440 430, 400 445, 330 450 C 230 458, 130 455, 70 420Z" fill="#06202f" opacity=".85"/>
+      <path d="M220 440 L 260 490 L 270 445Z" fill="#06202f" opacity=".85"/>
+    </svg>
+    <div class="caption" style="color:#9fe3ef"><span>Fig. 02 — Humpback song, 52 Hz</span><span>◉ Play recording</span></div>
+  </div>
+  <div>
+    <div class="eyebrow">Chapter 02 · April–June · Twilight zone</div>
+    <h2>Songs that<br>cross <em style="font-style:italic">oceans</em></h2>
+    <p>Below 200 metres, light fades and sound takes over. Humpback songs change every season, and whales thousands of kilometres apart learn the same new verse.</p>
+    <div class="meta"><div>Depth<b>200–1,000 m</b></div><div>Light<b>1%</b></div><div>Temp<b>6°C</b></div></div>
+  </div>
+  <div class="cursor" style="left:420px; top:360px">LISTEN</div>
+</section>
+
+<!-- 4. MIDNIGHT ZONE -->
+<section class="chapter glow">
+  <div>
+    <div class="eyebrow">Chapter 03 · July–September · Midnight zone</div>
+    <h2>Living<br><em style="font-style:italic">light</em></h2>
+    <p>No sunlight reaches this far down. Three out of four animals here make their own light, to hunt, to hide and to find each other in the dark.</p>
+    <div class="meta"><div>Depth<b>1,000–4,000 m</b></div><div>Light<b>0%</b></div><div>Temp<b>4°C</b></div></div>
+  </div>
+  <div class="card" style="background: radial-gradient(circle at 50% 45%, #0b2a3a, #020a14 70%);">
+    <svg width="520" height="620" viewBox="0 0 520 620">
+      <defs>
+        <radialGradient id="bell" cx="50%" cy="40%"><stop offset="0" stop-color="#b8fff0" stop-opacity=".9"/><stop offset="1" stop-color="#3affc6" stop-opacity="0"/></radialGradient>
+        <filter id="bloom"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <!-- jellyfish -->
+      <g transform="translate(260 210)">
+        <ellipse rx="130" ry="100" fill="#3affc6" opacity=".18" filter="url(#bloom)"/>
+        <path d="M-100 20 C -100 -90, 100 -90, 100 20 C 70 10, 40 28, 0 18 C -40 28, -70 10, -100 20Z" fill="url(#bell)" stroke="#9dffe6" stroke-width="1.2"/>
+        <g fill="none" stroke="#7dffdc" stroke-width="1.2" opacity=".8">
+          <path d="M-70 20 C -90 100, -40 160, -70 260"/><path d="M-35 25 C -20 120, -60 190, -30 300"/>
+          <path d="M0 22 C 20 110, -15 200, 10 330"/><path d="M35 25 C 55 120, 15 190, 45 290"/><path d="M70 20 C 90 90, 50 170, 80 250"/>
+        </g>
+      </g>
+      <!-- particles -->
+      <g fill="#8affe0">
+        <circle cx="60" cy="120" r="2" opacity=".8"/><circle cx="450" cy="90" r="3" opacity=".6"/><circle cx="430" cy="470" r="2"/>
+        <circle cx="90" cy="520" r="3" opacity=".5"/><circle cx="380" cy="560" r="1.5"/><circle cx="140" cy="60" r="1.5"/><circle cx="480" cy="300" r="2" opacity=".7"/>
+      </g>
+    </svg>
+    <div class="caption" style="color:#7dffdc"><span>Fig. 03 — Atolla jellyfish</span><span>Move cursor to light it ✦</span></div>
+  </div>
+</section>
+
+<!-- 5. FOOTER / TRENCH -->
+<section class="footer">
+  <h2>You are now<br><em>11,000 m</em> down.</h2>
+  <div class="cta"><a href="#">Surface again ↑</a></div>
+  <div class="bar"><span>Tidal — an ocean almanac</span><span>Chapter 04 · The trench · Oct–Dec</span><span>© 2027</span></div>
+</section>
+
+</body>
+</html>
