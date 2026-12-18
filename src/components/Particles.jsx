@@ -29,6 +29,23 @@ export default function Particles() {
     let raf
     let parts = []
 
+    // Pre-rendered glow images, one per colour, so sparks are a cheap
+    // drawImage instead of a new gradient for every spark on every frame.
+    const SPRITE = 64
+    const sprites = [165, 180, 195, 210].map((hue) => {
+      const c = document.createElement('canvas')
+      c.width = c.height = SPRITE
+      const g = c.getContext('2d')
+      const grad = g.createRadialGradient(SPRITE / 2, SPRITE / 2, 0, SPRITE / 2, SPRITE / 2, SPRITE / 2)
+      grad.addColorStop(0, `hsla(${hue},100%,80%,1)`)
+      grad.addColorStop(0.18, `hsla(${hue},100%,65%,.55)`)
+      grad.addColorStop(0.45, `hsla(${hue},100%,55%,.12)`)
+      grad.addColorStop(1, `hsla(${hue},100%,50%,0)`)
+      g.fillStyle = grad
+      g.fillRect(0, 0, SPRITE, SPRITE)
+      return c
+    })
+
     const make = (kind, anywhere = true) => {
       const base = {
         kind,
@@ -37,7 +54,7 @@ export default function Particles() {
         z: 0.3 + Math.random() * 0.7, // pseudo depth, for parallax and size
         phase: Math.random() * Math.PI * 2,
         glow: 0,
-        hue: 160 + Math.random() * 50,
+        sprite: Math.floor(Math.random() * 4),
         blink: Math.random(),
       }
       return base
@@ -124,15 +141,10 @@ export default function Particles() {
           const twinkle = 0.25 + 0.2 * Math.sin(t * 2 + p.phase)
           const a = wk * (twinkle * 0.5 + p.glow)
           if (a < 0.01) continue
-          const r = 1 + p.z * 1.5 + p.glow * 3
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 6)
-          grad.addColorStop(0, `hsla(${p.hue},100%,75%,${a})`)
-          grad.addColorStop(0.25, `hsla(${p.hue},100%,60%,${a * 0.35})`)
-          grad.addColorStop(1, `hsla(${p.hue},100%,50%,0)`)
-          ctx.fillStyle = grad
-          ctx.beginPath()
-          ctx.arc(p.x, p.y, r * 6, 0, Math.PI * 2)
-          ctx.fill()
+          const size = (1 + p.z * 1.5 + p.glow * 3) * 12
+          ctx.globalAlpha = Math.min(1, a)
+          ctx.drawImage(sprites[p.sprite], p.x - size / 2, p.y - size / 2, size, size)
+          ctx.globalAlpha = 1
         }
       }
       raf = requestAnimationFrame(draw)

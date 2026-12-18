@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { startScroll, scroller } from './lib/scroll'
+import { startScroll, scroller, scrollToTarget } from './lib/scroll'
+import { showToast } from './lib/store'
+import WaterSurface from './components/WaterSurface'
+import Torch from './components/Torch'
+import Toast from './components/Toast'
+import Sources from './components/Sources'
 import { ZONES } from './lib/zones'
 import Ocean from './components/Ocean'
 import Particles from './components/Particles'
@@ -27,6 +32,7 @@ const CREATURES = {
 
 export default function App() {
   const [ready, setReady] = useState(false)
+  const [sources, setSources] = useState(false)
 
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
@@ -40,6 +46,20 @@ export default function App() {
       document.body.classList.remove('is-loading')
       scroller.lenis?.start()
       ScrollTrigger.refresh()
+      // Shared links like /#abyss land in that zone.
+      const id = location.hash.slice(1)
+      const deep = id && ZONES.some((z) => z.id === id)
+      if (deep) setTimeout(() => scrollToTarget(`#${id}`, { duration: 2.5 }), 300)
+      // Invite the visitor to turn the sound on.
+      const t = setTimeout(
+        () =>
+          showToast(
+            { kind: 'sound', title: 'Tidal is best with sound', body: 'Whale song, sonar and the groan of the deep, all generated live.' },
+            12000,
+          ),
+        deep ? 3200 : 1600,
+      )
+      return () => clearTimeout(t)
     } else {
       document.body.classList.add('is-loading')
       scroller.lenis?.stop()
@@ -49,17 +69,21 @@ export default function App() {
   return (
     <>
       <Ocean />
+      <WaterSurface />
       <Particles />
       <Loader onDone={() => setReady(true)} />
       <Cursor />
-      <Nav />
+      <Nav onSources={() => setSources(true)} />
       <DepthGauge />
+      <Torch />
+      <Toast />
+      <Sources open={sources} onClose={() => setSources(false)} />
       <main>
         <Hero ready={ready} />
         {ZONES.map((z, i) => (
           <Chapter key={z.id} zone={z} flip={i % 2 === 1} Creature={CREATURES[z.id]} />
         ))}
-        <Trench />
+        <Trench onSources={() => setSources(true)} />
       </main>
     </>
   )

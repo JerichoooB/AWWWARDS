@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import Callouts from '../components/Callouts'
+import { pauseOffscreen } from '../lib/offscreen'
 import { prefersReducedMotion } from '../lib/store'
 
 // Dumbo octopus, front view. Ear fins flap, the webbed arms pulse like an
@@ -51,12 +52,16 @@ export default function Dumbo() {
         .to('.dumbo__eye', { scaleY: 1, duration: 0.1 })
 
       hello.current = gsap
-        .timeline({ paused: true })
+        .timeline({ paused: true, data: 'manual' })
         .to('.dumbo__hello', { y: -40, rotation: 360, svgOrigin: '250 220', duration: 1.1, ease: 'power3.out' })
         .to('.dumbo__hello', { y: 0, duration: 0.9, ease: 'bounce.out' })
         .set('.dumbo__hello', { rotation: 0 })
     }, root)
-    return () => ctx.revert()
+    const stop = pauseOffscreen(ctx, root.current)
+    return () => {
+      stop()
+      ctx.revert()
+    }
   }, [])
 
   const sayHello = () => {

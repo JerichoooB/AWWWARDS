@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import Callouts from '../components/Callouts'
-import { prefersReducedMotion } from '../lib/store'
+import { pauseOffscreen } from '../lib/offscreen'
+import { pointer, prefersReducedMotion } from '../lib/store'
 
 // Hadal snailfish: a soft, see-through tadpole shape. The tail undulates by
 // morphing between three outlines with the same point count.
@@ -14,6 +15,7 @@ const DOWN = shape('C 455 160 565 180 646 190', 'C 565 196 455 196 365 194')
 
 export default function Snailfish() {
   const root = useRef(null)
+  const flee = useRef(null)
 
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
@@ -27,11 +29,45 @@ export default function Snailfish() {
       gsap.to('.snail__pec', { rotation: -10, svgOrigin: '196 200', duration: 1.2, ease: 'sine.inOut', repeat: -1, yoyo: true })
       gsap.to('.snail__heart', { scale: 1.25, transformOrigin: '50% 50%', duration: 0.5, ease: 'power2.inOut', repeat: -1, yoyo: true })
     }, root)
-    return () => ctx.revert()
+    const stop = pauseOffscreen(ctx, root.current)
+    return () => {
+      stop()
+      ctx.revert()
+    }
+  }, [])
+
+  // Shy: it slides away when the cursor comes close, then drifts back.
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    const cur = { x: 0, y: 0 }
+    const tick = () => {
+      const el = root.current
+      if (!el || !flee.current) return
+      const r = el.getBoundingClientRect()
+      if (r.bottom < 0 || r.top > window.innerHeight) return
+      // Head of the fish is at about 30% across, 45% down.
+      const hx = r.left + r.width * 0.3 + cur.x * (r.width / 620)
+      const hy = r.top + r.height * 0.45 + cur.y * (r.height / 250)
+      const dx = hx - pointer.x
+      const dy = hy - pointer.y
+      const d = Math.hypot(dx, dy)
+      let tx = 0
+      let ty = 0
+      if (pointer.active && d < 190) {
+        const k = (1 - d / 190) * 130
+        tx = (dx / (d || 1)) * k
+        ty = (dy / (d || 1)) * k * 0.5
+      }
+      cur.x += (tx - cur.x) * (tx ? 0.12 : 0.02)
+      cur.y += (ty - cur.y) * (ty ? 0.12 : 0.02)
+      flee.current.setAttribute('transform', `translate(${cur.x.toFixed(2)} ${cur.y.toFixed(2)})`)
+    }
+    gsap.ticker.add(tick)
+    return () => gsap.ticker.remove(tick)
   }, [])
 
   return (
-    <div className="creature creature--snail" ref={root} data-cursor="8,336 m">
+    <div className="creature creature--snail" ref={root} data-cursor="Shy">
       <svg viewBox="70 70 620 250" role="img" aria-label="Illustration of a translucent hadal snailfish">
         <defs>
           <linearGradient id="snail-skin" x1="0" y1="0" x2="0" y2="1">
@@ -45,6 +81,7 @@ export default function Snailfish() {
           </radialGradient>
         </defs>
         <ellipse cx="360" cy="170" rx="340" ry="140" fill="url(#snail-halo)" />
+        <g ref={flee}>
         <g className="snail__fish">
           {/* The thick, faint stroke reads as the soft fin running around the tail */}
           <path className="snail__outline" d={MID} fill="none" stroke="rgba(255,225,228,.13)" strokeWidth="30" strokeLinejoin="round" />
@@ -60,11 +97,12 @@ export default function Snailfish() {
           <path d="M112 176 C 120 182 128 184 138 182" stroke="rgba(120,60,70,.5)" fill="none" strokeLinecap="round" />
           <path d="M150 104 C 170 98 190 96 210 98" stroke="rgba(255,255,255,.6)" strokeWidth="3" strokeLinecap="round" fill="none" />
         </g>
+        </g>
       </svg>
       <Callouts
         vb={[70, 70, 620, 250]}
         items={[
-          { at: [430, 142], label: 'No scales, see-through skin, organs on show', side: 'right', len: 50 },
+          { at: [330, 122], label: 'No scales, see-through skin', side: 'right', len: 40 },
           { at: [246, 284], label: 'Wide, soft pectoral fins', side: 'right', len: 40 },
         ]}
       />

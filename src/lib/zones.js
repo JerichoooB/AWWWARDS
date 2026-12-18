@@ -135,8 +135,8 @@ function piecewise(stops, x) {
 
 // Background colour stops keyed by depth (sRGB).
 const COLOR_STOPS = [
-  [0, [227, 243, 241]],
-  [60, [168, 216, 218]],
+  [0, [176, 220, 222]],
+  [60, [140, 200, 208]],
   [150, [92, 168, 186]],
   [260, [34, 112, 140]],
   [600, [15, 66, 98]],
@@ -174,3 +174,89 @@ export const tempC = (d) =>
     ],
     d,
   )
+
+// Links to real footage of each featured animal (search pages, so they never
+// go stale).
+const yt = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`
+export const FOOTAGE = {
+  sunlight: yt('giant oceanic manta ray footage'),
+  twilight: yt('MBARI barreleye fish transparent head'),
+  midnight: yt('humpback anglerfish footage Melanocetus'),
+  abyss: yt('dumbo octopus Grimpoteuthis footage'),
+  hadal: yt('deepest fish snailfish 8336 m footage'),
+}
+
+// Real-world reference points shown as you pass them.
+export const MILESTONES = [
+  { depth: 332, label: 'Deepest scuba dive ever made' },
+  { depth: 2992, label: "Deepest dive by any mammal: a Cuvier's beaked whale" },
+  { depth: 3682, label: 'Average depth of the ocean' },
+  { depth: 3800, label: 'The wreck of the Titanic' },
+  { depth: 8849, label: 'Mount Everest, upside down, would reach this far' },
+]
+
+// Animals hidden in the dark, revealed only by the torch (your cursor).
+// `at` is [x %, fraction down the section].
+export const HIDDEN = [
+  {
+    id: 'vampire',
+    zone: 'twilight',
+    at: [8, 0.88],
+    name: 'Vampire squid',
+    latin: 'Vampyroteuthis infernalis',
+    fact: 'Neither a squid nor an octopus. It eats marine snow and, when threatened, pulls its webbed cloak inside out over its body.',
+  },
+  {
+    id: 'gulper',
+    zone: 'midnight',
+    at: [80, 0.9],
+    name: 'Gulper eel',
+    latin: 'Eurypharynx pelecanoides',
+    fact: 'Its loose, pelican-like jaw opens far wider than its own body, so it can engulf prey bigger than itself.',
+  },
+  {
+    id: 'seapig',
+    zone: 'abyss',
+    at: [70, 0.9],
+    name: 'Sea pig',
+    latin: 'Scotoplanes sp.',
+    fact: 'A sea cucumber that walks across the abyssal mud on stubby tube feet, eating scraps that rain down from above.',
+  },
+  {
+    id: 'tripod',
+    zone: 'abyss',
+    at: [10, 0.15],
+    name: 'Tripod fish',
+    latin: 'Bathypterois grallator',
+    fact: 'It stands on three long fin rays like stilts, facing into the current and waiting for food to drift into reach.',
+  },
+  {
+    id: 'amphipod',
+    zone: 'hadal',
+    at: [86, 0.88],
+    name: 'Hadal amphipod',
+    latin: 'Hirondellea gigas',
+    fact: 'This shrimp-like scavenger lives at the bottom of the Challenger Deep and has enzymes that let it digest sunken wood.',
+  },
+]
+
+// Animals that drift through the gap at the start of each deep zone.
+export const PASSERS = {
+  twilight: 'squid',
+  midnight: 'jelly',
+  abyss: 'siphonophore',
+  hadal: 'snow',
+}
+
+export const SOURCES = [
+  ['Ocean zones, depths and conditions', 'NOAA Ocean Exploration and NOAA Ocean Service'],
+  ['Challenger Deep at 10,935 m', 'Greenaway et al., 2021, Geoscience Data Journal'],
+  ['Average ocean depth of 3,682 m', 'Charette & Smith, 2010, Oceanography'],
+  ['Manta rays and the mirror test', 'Ari & D’Agostino, 2016, Journal of Ethology'],
+  ['Barreleye eyes that rotate inside a clear head', 'Robison & Reisenbichler, 2008, Copeia (MBARI)'],
+  ['Anglerfish males fusing to females', 'Pietsch, 2005, Ichthyological Research'],
+  ['Dumbo octopus filmed at 6,957 m', 'Jamieson & Vecchione, 2020, Marine Biodiversity'],
+  ['Snailfish filmed at 8,336 m', 'Minderoo-UWA Deep Sea Research Centre and Tokyo University of Marine Science and Technology, 2023'],
+  ["Cuvier's beaked whale dive to 2,992 m", 'Schorr et al., 2014, PLOS ONE'],
+  ['Hirondellea gigas digesting wood', 'Kobayashi et al., 2012, PLOS ONE'],
+]

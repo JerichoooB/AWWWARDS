@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import Callouts from '../components/Callouts'
+import { pauseOffscreen } from '../lib/offscreen'
 import { pointer, prefersReducedMotion } from '../lib/store'
 
 // Humpback anglerfish. The body is hidden in darkness: only the glowing lure
@@ -38,7 +39,11 @@ export default function Anglerfish() {
       gsap.to('.angler__fin', { rotation: 12, svgOrigin: '384 296', duration: 0.8, ease: 'sine.inOut', repeat: -1, yoyo: true })
       gsap.to('.angler__tail', { skewY: 8, svgOrigin: '505 258', duration: 1.6, ease: 'sine.inOut', repeat: -1, yoyo: true })
     }, root)
-    return () => ctx.revert()
+    const stop = pauseOffscreen(ctx, root.current)
+    return () => {
+      stop()
+      ctx.revert()
+    }
   }, [])
 
   // Torch: move the mask's light circle to the cursor, or sweep on its own

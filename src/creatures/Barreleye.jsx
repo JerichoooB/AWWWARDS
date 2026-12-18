@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import Callouts from '../components/Callouts'
+import { pauseOffscreen } from '../lib/offscreen'
 import { pointer, prefersReducedMotion } from '../lib/store'
 
 // Barreleye: its tubular eyes sit inside a clear dome and swivel to track the
@@ -23,7 +24,11 @@ export default function Barreleye() {
       gsap.to('.barreleye__pelvic', { rotation: -7, svgOrigin: '336 272', duration: 1.1, ease: 'sine.inOut', repeat: -1, yoyo: true })
       gsap.to('.barreleye__tail', { skewY: 6, svgOrigin: '500 230', duration: 1.4, ease: 'sine.inOut', repeat: -1, yoyo: true })
     }, root)
-    return () => ctx.revert()
+    const stop = pauseOffscreen(ctx, root.current)
+    return () => {
+      stop()
+      ctx.revert()
+    }
   }, [])
 
   useEffect(() => {
@@ -63,10 +68,24 @@ export default function Barreleye() {
       <svg ref={svg} viewBox="120 70 460 300" role="img" aria-label="Illustration of a barreleye fish with a transparent head">
         <defs>
           <linearGradient id="be-body" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#5a463a" />
-            <stop offset=".6" stopColor="#3a2b23" />
-            <stop offset="1" stopColor="#241914" />
+            <stop offset="0" stopColor="#2a1c16" />
+            <stop offset=".35" stopColor="#4d3a2f" />
+            <stop offset=".7" stopColor="#6e5545" />
+            <stop offset="1" stopColor="#8d7563" />
           </linearGradient>
+          <linearGradient id="be-sheen" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#bfe7ff" stopOpacity="0" />
+            <stop offset=".35" stopColor="#bfe7ff" stopOpacity=".22" />
+            <stop offset="1" stopColor="#bfe7ff" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="be-fin" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#e7b48c" stopOpacity=".55" />
+            <stop offset="1" stopColor="#c98a63" stopOpacity=".12" />
+          </linearGradient>
+          <radialGradient id="be-shade" cx="35%" cy="30%" r="80%">
+            <stop offset="0" stopColor="#000" stopOpacity="0" />
+            <stop offset="1" stopColor="#000" stopOpacity=".35" />
+          </radialGradient>
           <pattern id="be-scales" width="22" height="16" patternUnits="userSpaceOnUse">
             <path d="M0 16 A 11 11 0 0 1 22 16 M-11 8 A 11 11 0 0 1 11 8 M11 8 A 11 11 0 0 1 33 8" fill="none" stroke="rgba(255,230,210,.10)" strokeWidth="1" />
           </pattern>
@@ -94,25 +113,35 @@ export default function Barreleye() {
 
         <g className="barreleye__fish">
           {/* Fins behind the body */}
-          <path className="barreleye__pelvic" d="M332 272 C 350 318 372 342 398 350 C 384 318 364 292 344 270 Z" fill="rgba(210,160,120,.35)" stroke="rgba(255,220,190,.35)" />
+          <g className="barreleye__pelvic">
+            <path d="M332 272 C 350 318 372 342 398 350 C 384 318 364 292 344 270 Z" fill="url(#be-fin)" stroke="rgba(255,220,190,.45)" />
+            <path d="M336 274 L 394 346 M340 272 L 386 330" stroke="rgba(255,225,195,.3)" strokeWidth=".8" />
+          </g>
           <path d="M392 184 C 408 160 430 156 446 192 Z" fill="rgba(210,160,120,.45)" />
           <path d="M420 254 C 438 280 456 286 470 282 C 462 266 452 254 440 246 Z" fill="rgba(210,160,120,.4)" />
           <g className="barreleye__tail">
-            <path d="M492 214 L 552 176 C 562 206 562 252 552 284 L 492 250 Z" fill="rgba(160,115,90,.75)" stroke="rgba(255,220,190,.3)" />
+            <path d="M492 214 L 552 176 C 562 206 562 252 552 284 L 492 250 Z" fill="url(#be-fin)" stroke="rgba(255,220,190,.45)" />
             <path d="M500 222 L 548 196 M500 230 L 554 230 M500 240 L 548 266" stroke="rgba(255,220,190,.25)" />
           </g>
 
           {/* Body */}
           <path d="M150 232 C 150 202 186 180 246 177 C 332 172 426 192 498 214 L 498 250 C 426 270 332 287 246 282 C 190 279 150 264 150 232 Z" fill="url(#be-body)" />
           <path d="M150 232 C 150 202 186 180 246 177 C 332 172 426 192 498 214 L 498 250 C 426 270 332 287 246 282 C 190 279 150 264 150 232 Z" fill="url(#be-scales)" />
-          <path d="M190 252 C 280 262 400 252 490 236" stroke="rgba(255,230,210,.18)" fill="none" />
+          <path d="M150 232 C 150 202 186 180 246 177 C 332 172 426 192 498 214 L 498 250 C 426 270 332 287 246 282 C 190 279 150 264 150 232 Z" fill="url(#be-shade)" />
+          <path d="M200 186 C 290 176 400 188 492 214" stroke="url(#be-sheen)" strokeWidth="6" fill="none" strokeLinecap="round" />
+          <path d="M180 262 C 260 278 380 270 492 246" stroke="rgba(255,226,200,.28)" strokeWidth="2" fill="none" />
+          <path d="M196 226 C 290 222 400 224 494 230" stroke="rgba(255,230,210,.22)" strokeDasharray="1 6" strokeWidth="2" fill="none" />
+          <circle cx="166" cy="232" r="2" fill="rgba(255,240,225,.6)" />
           {/* Mouth and nostrils (the "fake eyes") */}
           <path d="M151 238 L 164 240" stroke="#120b08" strokeWidth="2" strokeLinecap="round" />
           <circle cx="178" cy="220" r="6.5" fill="#160e0a" stroke="rgba(255,230,210,.35)" />
           <circle cx="192" cy="216" r="5" fill="#160e0a" stroke="rgba(255,230,210,.25)" />
 
           {/* Pectoral fin in front */}
-          <path className="barreleye__pec" d="M296 252 C 332 296 380 318 424 316 C 398 294 356 268 304 246 Z" fill="rgba(220,170,130,.38)" stroke="rgba(255,225,195,.4)" />
+          <g className="barreleye__pec">
+            <path d="M296 252 C 332 296 380 318 424 316 C 398 294 356 268 304 246 Z" fill="url(#be-fin)" stroke="rgba(255,225,195,.5)" />
+            <path d="M300 252 L 420 314 M302 250 L 400 300 M304 248 L 380 286 M306 247 L 356 272" stroke="rgba(255,225,195,.35)" strokeWidth=".8" />
+          </g>
 
           {/* Transparent dome and the eyes inside it */}
           <g>

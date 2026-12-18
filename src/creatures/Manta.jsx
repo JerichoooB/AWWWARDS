@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import Callouts from '../components/Callouts'
-import { prefersReducedMotion } from '../lib/store'
+import { pauseOffscreen } from '../lib/offscreen'
+import { pointer, prefersReducedMotion } from '../lib/store'
 
 // Giant oceanic manta, seen from above. The wing outline is morphed between
 // "up" and "down" shapes (same point count) to make it fly.
@@ -19,6 +20,7 @@ const FISH = Array.from({ length: 9 }, (_, i) => ({
 
 export default function Manta() {
   const root = useRef(null)
+  const look = useRef(null)
 
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return
@@ -44,11 +46,39 @@ export default function Manta() {
         gsap.to(f, { x: '+=40', y: '-=12', duration: 3 + (i % 3), ease: 'sine.inOut', repeat: -1, yoyo: true, delay: i * 0.3 })
       })
     }, root)
-    return () => ctx.revert()
+    const stop = pauseOffscreen(ctx, root.current)
+    return () => {
+      stop()
+      ctx.revert()
+    }
+  }, [])
+
+  // Leans and drifts toward the cursor, as if curious.
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    const cur = { x: 0, y: 0, r: 0 }
+    const tick = () => {
+      const el = root.current
+      const g = look.current
+      if (!el || !g) return
+      const r = el.getBoundingClientRect()
+      if (r.bottom < 0 || r.top > window.innerHeight) return
+      const cx = r.left + r.width / 2
+      const cy = r.top + r.height / 2
+      const near = pointer.active && Math.abs(pointer.y - cy) < window.innerHeight * 0.6
+      const tx = near ? Math.max(-1, Math.min(1, (pointer.x - cx) / (r.width * 0.8))) : 0
+      const ty = near ? Math.max(-1, Math.min(1, (pointer.y - cy) / (r.height * 0.8))) : 0
+      cur.x += (tx * 26 - cur.x) * 0.04
+      cur.y += (ty * 18 - cur.y) * 0.04
+      cur.r += (tx * 9 - cur.r) * 0.04
+      g.setAttribute('transform', `translate(${cur.x.toFixed(2)} ${cur.y.toFixed(2)}) rotate(${cur.r.toFixed(2)} 300 260)`)
+    }
+    gsap.ticker.add(tick)
+    return () => gsap.ticker.remove(tick)
   }, [])
 
   return (
-    <div className="creature creature--manta" ref={root}>
+    <div className="creature creature--manta" ref={root} data-cursor="Curious">
       <svg viewBox="0 0 600 440" role="img" aria-label="Illustration of a giant manta ray seen from above">
         <defs>
           <linearGradient id="manta-skin" x1="0" y1="0" x2="0" y2="1">
@@ -71,6 +101,7 @@ export default function Manta() {
           </g>
         ))}
 
+        <g ref={look}>
         <g className="manta__glide">
           <g className="manta__flyer">
             <path className="manta__outline" d={WINGS_UP} fill="#06202c" opacity=".35" filter="url(#manta-shadow)" transform="translate(16 34)" />
@@ -87,6 +118,7 @@ export default function Manta() {
             {/* Spine line */}
             <path d="M300 112 L 300 300" stroke="rgba(220,250,250,.12)" strokeWidth="2" />
           </g>
+        </g>
         </g>
       </svg>
       <Callouts

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { depth } from '../lib/store'
-import { ZONES, MAX_DEPTH, zoneAt, pressureAtm, lightPct, tempC } from '../lib/zones'
+import { ZONES, MAX_DEPTH, MILESTONES, zoneAt, pressureAtm, lightPct, tempC } from '../lib/zones'
 
 // Depth on the gauge is drawn on a square-root scale so the shallow zones,
 // which are thin in metres but long on the page, still get room.
@@ -15,10 +15,13 @@ export default function DepthGauge() {
   const light = useRef(null)
   const temp = useRef(null)
   const root = useRef(null)
+  const mile = useRef(null)
 
   useEffect(() => {
     let lastZone = ''
     let visible = null
+    let prevDepth = 0
+    let hideCall
     const tick = () => {
       const trench = document.querySelector('.trench')
       const show =
@@ -29,6 +32,16 @@ export default function DepthGauge() {
         root.current.classList.toggle('is-visible', show)
       }
       const d = depth.value
+      // Passing a milestone (either way) flashes its label by the readout.
+      const passed = MILESTONES.find((m) => (prevDepth < m.depth) !== (d < m.depth))
+      prevDepth = d
+      if (passed && visible) {
+        mile.current.innerHTML = `<b>${passed.depth.toLocaleString('en-US')} m</b>${passed.label}`
+        gsap.killTweensOf(mile.current)
+        gsap.fromTo(mile.current, { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.6, ease: 'expo.out' })
+        hideCall?.kill()
+        hideCall = gsap.delayedCall(3.2, () => gsap.to(mile.current, { opacity: 0, duration: 0.8 }))
+      }
       fill.current.style.transform = `scaleY(${scale(d)})`
       num.current.textContent = Math.round(d).toLocaleString('en-US')
       press.current.textContent = Math.round(pressureAtm(d)).toLocaleString('en-US')
@@ -39,6 +52,8 @@ export default function DepthGauge() {
       if (z.id !== lastZone) {
         lastZone = z.id
         zone.current.textContent = z.name
+        if (window.scrollY > window.innerHeight) history.replaceState(null, '', `#${z.id}`)
+        else if (location.hash) history.replaceState(null, '', location.pathname)
         gsap.fromTo(zone.current, { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: 'expo.out' })
       }
     }
@@ -55,11 +70,15 @@ export default function DepthGauge() {
             {z.from.toLocaleString('en-US')}
           </span>
         ))}
+        {MILESTONES.map((m) => (
+          <span key={m.depth} className="gauge__mile" style={{ top: `${scale(m.depth) * 100}%` }} title={m.label} />
+        ))}
         <span className="gauge__tick" style={{ top: '100%' }}>
           {MAX_DEPTH.toLocaleString('en-US')}
         </span>
       </div>
       <div className="gauge__read">
+        <p className="gauge__milestone" ref={mile} aria-live="polite" />
         <div className="gauge__zone">
           <span ref={zone}>Sunlight zone</span>
         </div>
