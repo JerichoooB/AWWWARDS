@@ -359,6 +359,12 @@ html.has-cursor .cursor {
   position: fixed;
   top: 0;
   left: 0;
+  will-change: transform;
+  transition: opacity 0.2s;
+}
+html.cursor-hidden .cursor__dot,
+html.cursor-hidden .cursor__ring {
+  opacity: 0;
 }
 .cursor__dot {
   width: 6px;
@@ -378,7 +384,7 @@ html.has-cursor .cursor {
   inset: 0;
   border: 1px solid #fff;
   border-radius: 50%;
-  transition: transform 0.5s var(--ease-out);
+  transition: transform 0.28s var(--ease-out);
 }
 .cursor__ring span {
   position: absolute;
@@ -391,7 +397,7 @@ html.has-cursor .cursor {
   text-transform: uppercase;
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 0.3s;
+  transition: opacity 0.18s;
 }
 .cursor__ring.is-label::before {
   transform: scale(2.3);
